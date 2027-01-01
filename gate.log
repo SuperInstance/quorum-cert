@@ -1,0 +1,188 @@
+ROOTGATE quorum-cert msrv=1.70.0 feat=none src=/home/proart/tmp/sub-quorum-cert
+--- prereg sidecars
+PRE-REGISTRATION-ERRATUM-1.md: OK
+PRE-REGISTRATION.md: OK
+--- prereg md hashes
+d37f7bab9e142dee3046b600ed7f68c50f5ff583cccd349e5e5c292612bde154  PRE-REGISTRATION-ERRATUM-1.md
+3b8b94cf954ddf00ec4670b20d76a73a82fe178faf9851527078a4b81e24dc4d  PRE-REGISTRATION.md
+=== stable_test
+   Compiling honest-core v0.1.2
+   Compiling weight-journal v0.1.2
+   Compiling receipt-ledger v0.2.3
+   Compiling camel-exact v0.3.0
+   Compiling quorum-cert v0.1.0 (/home/proart/tmp/rootgate/quorum-cert)
+    Finished `test` profile [optimized + debuginfo] target(s) in 3.77s
+     Running unittests src/lib.rs (target/debug/deps/quorum_cert-8a31082ee9b3112b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chain.rs (target/debug/deps/chain-0ac6a33c23ad423a)
+
+running 8 tests
+test c6_cross_cert_equivocation_localized ... ok
+test c6_honest_chain_all_committed_heads_rederived ... ok
+test c6_mid_chain_prev_head_tamper_localized ... ok
+test c6_view_reversal_localized ... ok
+test chain_receipts_one_per_cert_including_first_refusal ... ok
+test empty_chain_is_vacuously_clean ... ok
+test viewlog_poison_defense_refused_cert_never_writes ... ok
+test viewlog_threaded_catches_cross_call_equivocation_fresh_log_does_not ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/determinism.rs (target/debug/deps/determinism-bb4e8b7d57e595b9)
+
+running 6 tests
+test c10_one_receipt_per_event_exact_labels ... ok
+test c10_tampered_receipt_localized_to_exact_index ... ok
+test c9_receipt_bytes_deterministic_replayable_decodable ... ok
+test c9_verify_twice_identical ... ok
+test hlc_order_enforced_on_receipts ... ok
+test unanchored_verify_is_never_plain_ok ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/golden.rs (target/debug/deps/golden-b1b230cb513cc788)
+
+running 2 tests
+test golden_encoding_macs_and_head ... ok
+test wire_codes_frozen ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kills.rs (target/debug/deps/kills-85b031e6500b3590)
+
+running 15 tests
+test c1_empty_certificate_below_quorum ... ok
+test c2_all_votes_one_replica_equivocation ... ok
+test c4_garbage_vote_cannot_frame_honest_replica ... ok
+test c3_multi_fault_names_commitment_first ... ok
+test k1a_prime_double_vote_different_values_refused_as_value_mismatch ... ok
+test k1a_double_vote_same_value_refused_as_equivocation ... ok
+test c5_claim_never_trusted_both_directions ... ok
+test k1b_below_threshold_refused_with_numbers ... ok
+test k1c_wrong_view_refused ... ok
+test k1d_value_not_matching_signed_digest_refused ... ok
+test k1e_tampered_commitment_refused ... ok
+test k1e_wrong_key_signature_refused ... ok
+test k2a_claiming_commit_without_quorum_fails_at_three_configs ... ok
+test k2b_honest_exact_quorum_passes_at_three_configs ... ok
+test two_number_law_kill_battery ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sweep.rs (target/debug/deps/sweep-e47a92c521170200)
+
+running 2 tests
+test c8_config_and_keyring_refusals ... ok
+test c7_threshold_sweep_integer_and_rational_agree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests quorum_cert
+
+running 2 tests
+test src/lib.rs - (line 68) ... ok
+test src/lib.rs - ReadmeDoctests (line 150) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+stable_test_EXIT=0
+=== msrv_test
+   Compiling honest-core v0.1.2
+   Compiling weight-journal v0.1.2
+   Compiling receipt-ledger v0.2.3
+   Compiling camel-exact v0.3.0
+   Compiling quorum-cert v0.1.0 (/home/proart/tmp/rootgate/quorum-cert)
+    Finished test [optimized + debuginfo] target(s) in 4.95s
+     Running unittests src/lib.rs (target/debug/deps/quorum_cert-2fba4ee37f6c03e8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chain.rs (target/debug/deps/chain-7a282a1766bec7d3)
+
+running 8 tests
+test c6_cross_cert_equivocation_localized ... ok
+test c6_honest_chain_all_committed_heads_rederived ... ok
+test c6_mid_chain_prev_head_tamper_localized ... ok
+test c6_view_reversal_localized ... ok
+test chain_receipts_one_per_cert_including_first_refusal ... ok
+test empty_chain_is_vacuously_clean ... ok
+test viewlog_poison_defense_refused_cert_never_writes ... ok
+test viewlog_threaded_catches_cross_call_equivocation_fresh_log_does_not ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/determinism.rs (target/debug/deps/determinism-516f1efee416f715)
+
+running 6 tests
+test c10_one_receipt_per_event_exact_labels ... ok
+test c10_tampered_receipt_localized_to_exact_index ... ok
+test c9_verify_twice_identical ... ok
+test c9_receipt_bytes_deterministic_replayable_decodable ... ok
+test hlc_order_enforced_on_receipts ... ok
+test unanchored_verify_is_never_plain_ok ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/golden.rs (target/debug/deps/golden-0a5165e83590fb5f)
+
+running 2 tests
+test golden_encoding_macs_and_head ... ok
+test wire_codes_frozen ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kills.rs (target/debug/deps/kills-39e7672b6b73e966)
+
+running 15 tests
+test c2_all_votes_one_replica_equivocation ... ok
+test c3_multi_fault_names_commitment_first ... ok
+test c1_empty_certificate_below_quorum ... ok
+test c4_garbage_vote_cannot_frame_honest_replica ... ok
+test k1a_double_vote_same_value_refused_as_equivocation ... ok
+test k1a_prime_double_vote_different_values_refused_as_value_mismatch ... ok
+test c5_claim_never_trusted_both_directions ... ok
+test k1b_below_threshold_refused_with_numbers ... ok
+test k1c_wrong_view_refused ... ok
+test k1d_value_not_matching_signed_digest_refused ... ok
+test k1e_tampered_commitment_refused ... ok
+test k1e_wrong_key_signature_refused ... ok
+test k2a_claiming_commit_without_quorum_fails_at_three_configs ... ok
+test k2b_honest_exact_quorum_passes_at_three_configs ... ok
+test two_number_law_kill_battery ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sweep.rs (target/debug/deps/sweep-9dd544fb22b908f2)
+
+running 2 tests
+test c8_config_and_keyring_refusals ... ok
+test c7_threshold_sweep_integer_and_rational_agree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests quorum-cert
+
+running 2 tests
+test src/lib.rs - (line 68) ... ok
+test src/lib.rs - ReadmeDoctests (line 150) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+msrv_test_EXIT=0
+=== clippy1101
+    Checking honest-core v0.1.2
+    Checking weight-journal v0.1.2
+    Checking camel-exact v0.3.0
+    Checking receipt-ledger v0.2.3
+    Checking quorum-cert v0.1.0 (/home/proart/tmp/rootgate/quorum-cert)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s
+clippy1101_EXIT=0
+=== fmt
+fmt_EXIT=0
+SUMMARY quorum-cert feat=none stable=0 msrv=0 clippy=0 fmt=0 prereg=0

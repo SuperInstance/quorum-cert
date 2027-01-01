@@ -1,0 +1,108 @@
+# RESULTS — quorum-cert 0.1.0
+
+Measured 2027-01-01 (AKST) / 2027-01-01 UTC, after the freeze
+(PRE-REGISTRATION.md sha256 3b8b94cf954ddf00ec4670b20d76a73a82fe178faf9851527078a4b81e24dc4d,
+ERRATUM 1 sha256 d37f7bab9e142dee3046b600ed7f68c50f5ff583cccd349e5e5c292612bde154).
+No kill was re-tuned after the first test. Two test-construction bugs were
+fixed after the first run (a backwards receipt timestamp in a determinism
+test, and a helper signing for a nonexistent replica in the battery); neither
+changed any frozen expectation. One clippy allow keeps the frozen `>= 2f+1`
+literal form in the sweep test.
+
+Two-number law: every rate below carries its denominator.
+
+## Kill battery (tests/kills.rs, single-certificate presentations)
+
+- **forged_rejected / forged_presented = 20 / 20.** Every forged certificate
+  was refused (never Committed) with the exact frozen check named:
+  K1a double-vote same value -> QC-EQUIVOCATION;
+  K1a' double-vote different values -> QC-VALUE-MISMATCH (erratum 1);
+  K1b below threshold n=4 -> QC-BELOW-QUORUM (got 2, want 3);
+  K1c wrong view -> QC-WRONG-VIEW; K1d value mismatch -> QC-VALUE-MISMATCH;
+  K1e tampered commitment / wrong key -> QC-COMMITMENT (2 cases);
+  C1 empty -> QC-BELOW-QUORUM (got 0, want 3);
+  C2 all-one-replica -> QC-EQUIVOCATION;
+  C3 multi-fault (bad MAC + double vote) -> QC-COMMITMENT (MAC first);
+  C4 framing (garbage vote naming honest replica) -> QC-COMMITMENT;
+  C5 forgery claiming NotCommitted -> Forged(QC-COMMITMENT);
+  unknown replica -> QC-UNKNOWN-REPLICA; wrong round -> QC-WRONG-ROUND;
+  K2a below threshold n=7 (4/5) and n=64 (42/43) -> QC-BELOW-QUORUM;
+  tampered prev_head -> QC-CHAIN-LINK; view reversal -> QC-MONOTONICITY;
+  over-capacity -> QC-CAPACITY; bad sizing -> QC-CONFIG.
+- **honest_accepted / honest_presented = 9 / 9.** Exactly-threshold honest
+  certificates Committed at n=4 (q=3), n=7 (q=5), n=64 (q=43); full-config
+  certificates at n=4 and n=7; honest certificates lying about their claim
+  (Forged / NotCommitted) still Committed with claim_mismatch=true; genesis
+  view 0 round 0; successor with correct out-of-band anchor.
+
+## Chain battery (tests/chain.rs, verify_chain presentations)
+
+- forged_rejected / forged_presented = 4 / 4: mid-chain prev_head tamper
+  (QC-CHAIN-LINK at index 1), view reversal (QC-MONOTONICITY at index 2),
+  cross-cert equivocation (QC-EQUIVOCATION at index 1), tampered chain with
+  receipts (QC-CHAIN-LINK at index 1).
+- honest_accepted / honest_presented = 8 / 8: 3-cert honest chain (3),
+  tampered-chain prefix (1), reversal prefix (2), equivocation prefix (1),
+  receipt-chain prefix (1).
+- Cross-call ViewLog: shared-log equivocation caught 1/1; poison defense
+  (refused cert never writes the log) 1/1.
+- Disclosed boundary demonstrations (NOT counted as honest): the same
+  equivocation certificate verifies Committed 2 times when presented with a
+  fresh/no ViewLog — separate calls without a shared log do not cross-check.
+- Empty chain: verified=0, first_bad=None (vacuously clean, labeled).
+
+## Threshold sweep (tests/sweep.rs)
+
+- **735 / 735 instances** over **21 configs** (f = 1..=21, n = 3f+1,
+  distinct d = 0..=n): integer rule (d >= 2f+1), exact-rational rule
+  (Rat(d, n) > Rat(2, 3), camel-exact i128), and the re-derived verdict all
+  agree on every instance. Boundary exact: d = 2f refused, d = 2f+1 accepted.
+- Config refusals: n != 3f+1, f = 0, n > 64, key-ring mismatch -> QC-CONFIG
+  (5 bad configs + 1 mismatch, all refused; 3 valid controls pass).
+
+## Golden vectors (tests/golden.rs)
+
+- Canonical QCERT1 bytes (351 bytes), all three vote MACs, genesis head and
+  certificate head match an INDEPENDENT Python oracle implementing the frozen
+  layout (evidence/golden_oracle.py), byte for byte.
+- All 11 check wire codes + claim bytes pinned.
+
+## Determinism and receipts (tests/determinism.rs, std feature)
+
+- Same certificate verified twice: identical verdict, claim_mismatch, head.
+- Two ledgers over the same event sequence: byte-identical export images and
+  anchors; replay_checked passes; replay rebuilds byte-identical image;
+  from_bytes_with_genesis round-trips and verifies against the anchor.
+- One receipt per verification event: 5 events (3 accept, 2 refuse) -> 5
+  receipts, exact action labels and family verdicts pinned.
+- Tampered middle receipt localized to index 1 by Ledger::verify(anchor).
+- Backdated receipt ts refused by the Hlc order law (ledger unchanged).
+- Unanchored verify reports Outcome::Unanchored, never a plain OK.
+
+## House gates (exact counts; logs in evidence/gate*.log)
+
+| gate | result |
+|---|---|
+| cargo test --locked (stable 1.99.1) | exit 0 — 33 integration tests + 2 doctests, 0 failed (chain 8, determinism 6, golden 2, kills 15, sweep 2; doctests: lib example + README) |
+| cargo +1.70.0 test --locked | exit 0 — same 33 + 2, 0 failed |
+| cargo +1.101.0 clippy --all-targets -- -D warnings | exit 0, no warnings |
+| cargo fmt --check | exit 0 |
+| Cargo.lock | version = 3, generated by cargo +1.70.0 generate-lockfile; 5 packages (quorum-cert + 4 organs) |
+| cargo +1.70.0 test --locked --no-default-features | exit 0 — 25 core tests + 1 doctest, 0 failed (receipt-layer tests cfg-gated to std) |
+
+## Composed organs (verified on crates.io before pinning)
+
+honest-core =0.1.2, receipt-ledger =0.2.3, camel-exact =0.3.0,
+weight-journal =0.1.2. honest-core/weight-journal are forced to 0.1.2 by
+receipt-ledger 0.2.3's exact pins (brief listed 0.1.4/0.2.0); the deltas are
+additive/metadata-only for everything used here — full disclosure in
+PRE-REGISTRATION.md §3 and evidence/CONSULT-RECORD.md.
+
+## Honest boundary (what these numbers do NOT say)
+
+Stage-1 keyed commitments, not real signatures: anyone holding a replica key
+can forge its vote. Committed = well-formed and quorum-backed, never "the
+network agreed". No liveness, no delivery, no consensus engine. Equivocation
+scope = presented certificate/chain + shared ViewLog. Single-cert predecessor
+anchors are trusted out-of-band input. Votes are portable across certificates
+for the same (view, round, value); chain integrity rides the certificate head.
